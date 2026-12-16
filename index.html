@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>藥房臥底</title>
+<meta name="claude:search" content="藥房臥底係「誰是臥底」嘅藥名版派對遊戲，俾配藥同藥劑學生一班人各自用手機玩。每人輸入同一個 8 位數字房號再揀座位號碼，每條題目多數人見到同一個藥名，臥底見到另一隻相似嘅藥，白板乜都冇，然後投票捉臥底。版面似藥袋標籤同一排十粒嘅藥丸板，揭曉後有兩隻藥嘅比較筆記。又叫誰是卧底、瑞士臥底、Who is the Undercover、pharmacology word game。">
+<meta name="description" content="誰是臥底嘅藥名版：每人一部手機，入同一個房號，搵出邊個拎住另一個藥名。">
+<meta property="og:title" content="藥房臥底">
+<meta property="og:description" content="誰是臥底嘅藥名版：每人一部手機，入同一個房號，搵出邊個拎住另一個藥名。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#EDF1F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1320" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&amp;text=%E8%97%A5%E6%88%BF%E8%87%A5%E5%BA%95%E5%B9%B3%E6%B0%91%E7%99%BD%E6%9D%BF&amp;display=swap">
+<style>
+/* 設計：藥袋標籤 × 一排十粒藥丸板。冷白標籤紙、藏青油墨、警告貼紙琥珀黃；單欄手機版面，藥名同號碼用等寬字，品牌同身份印章用明體。 */
+:root{--paper:#EDF1F6;--card:#FFFFFF;--ink:#13233D;--ink2:#51617B;--line:#C6D0DE;--amber:#F6BC0A;--on-amber:#1D1700;--blue:#1C5BD0;--foil:#D6DDE6;--foil2:#B4BFCE;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;--body:-apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC","Noto Sans HK","Noto Sans TC","Microsoft JhengHei",sans-serif;--ming:"Noto Serif TC","Songti TC","PMingLiU",serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0B1320;--card:#141E31;--ink:#E8EEF8;--ink2:#9DAEC7;--line:#2B3A55;--amber:#FFC93F;--on-amber:#1D1700;--blue:#8DB8FF;--foil:#2A3852;--foil2:#1A2537;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0B1320;--card:#141E31;--ink:#E8EEF8;--ink2:#9DAEC7;--line:#2B3A55;--amber:#FFC93F;--on-amber:#1D1700;--blue:#8DB8FF;--foil:#2A3852;--foil2:#1A2537;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{margin:0;line-height:1.25;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.app{max-width:460px;margin:0 auto;padding:10px 16px 56px;display:flex;flex-direction:column;gap:18px}
+claude-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;--claude-color:var(--ink);--claude-background:var(--card);--claude-radius:10px;--claude-height:36px;--claude-font-family:var(--body)}
+.brand{display:flex;flex-direction:column;gap:5px}
+.brand b{font:900 24px/1 var(--ming);letter-spacing:.06em}
+.brand span{font-size:11px;line-height:1;color:var(--ink2);font-weight:600;letter-spacing:.04em}
+.view{display:flex;flex-direction:column;gap:18px}
+.view h2{font-size:19px;font-weight:800}
+.hint{font-size:14px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11px;line-height:1.3;font-weight:800;font-style:normal;padding:1px 6px;border-radius:5px;border:1.5px solid var(--blue);color:var(--blue)}
+.tag.u{background:var(--amber);color:var(--on-amber);border-color:var(--ink)}
+.tag.b{border-style:dashed;border-color:var(--ink2);color:var(--ink2)}
+.btn{appearance:none;-webkit-appearance:none;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 16px;min-height:50px;font-weight:800;font-size:16px;line-height:1.2;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .06s,box-shadow .06s}
+.btn:active,.btn.is-down{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--amber);color:var(--on-amber)}
+.btn.ghost{box-shadow:none;border-color:var(--line);color:var(--ink2);font-weight:700}
+.btn.ghost:active{transform:none}
+.link{appearance:none;-webkit-appearance:none;background:none;border:0;padding:8px 2px;margin:-8px 0;color:var(--blue);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.row>.fit{flex:0 0 auto}
+</style>
+<claude-header class="top">
+  <div class="brand"><b>藥房臥底</b><span>誰是臥底 · 藥名版</span></div>
+</claude-header>
+
+<style>
+.hero h1{font-size:27px;font-weight:800;letter-spacing:-.01em}
+.lede{margin-top:10px;color:var(--ink2);font-size:15px}
+.eg{margin-top:16px;font-size:12px;line-height:1;font-weight:700;color:var(--ink2)}
+.demo{margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.demo figure{margin:0;min-width:0;background:var(--card);border:1.5px solid var(--ink);border-radius:3px 3px 8px 8px;padding:7px 6px 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.demo figcaption{align-self:stretch;font:500 10px/1 var(--mono);color:var(--ink2);padding-bottom:6px;border-bottom:1px dashed var(--ink)}
+.demo b{font:700 11.5px/1.2 var(--mono);min-height:14px;overflow-wrap:anywhere}
+.resume{appearance:none;-webkit-appearance:none;text-align:left;border:1.5px dashed var(--ink);border-radius:10px;background:transparent;padding:12px 14px;font-weight:700;cursor:pointer}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:16px;margin:0;display:flex;flex-direction:column;gap:12px}
+.fld{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:-6px}
+input.code{width:100%;min-height:50px;font:700 23px/1 var(--mono);letter-spacing:.04em;padding:12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper)}
+input.code::placeholder{color:var(--line)}
+.err{font-size:14px;font-weight:700;padding:8px 10px;border:1.5px solid var(--ink);border-left-width:6px;border-radius:6px;background:var(--paper)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.set .name{display:block;font-weight:800;line-height:1.3}
+.set .sub{display:block;font-size:13px;color:var(--ink2);line-height:1.3}
+.stepper{display:flex;align-items:center;flex:none;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.stepper button{appearance:none;-webkit-appearance:none;width:46px;height:44px;border:0;background:var(--paper);font:700 20px/1 var(--mono);cursor:pointer}
+.stepper button:disabled{color:var(--line);cursor:default}
+.stepper output{width:42px;text-align:center;font:700 18px/1 var(--mono);font-variant-numeric:tabular-nums}
+.civ{font-size:14px;font-weight:700;padding-top:10px;border-top:1px dashed var(--line)}
+.chips{border:0;padding:0;margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:block;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:700;line-height:1.2}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.chip input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.how ol{margin:10px 0 12px;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.how li::marker{font:700 14px var(--mono)}
+</style>
+<main class="view" id="v-home">
+  <header class="hero">
+    <h1>大家拎住同一個藥名，除咗臥底。</h1>
+    <p class="lede">每人一部手機，入同一個房號。多數人見到同一個藥名，臥底見到另一隻相似嘅藥，白板乜都冇。輪流形容，投票捉臥底。</p>
+    <p class="eg">示範：4 個人玩同一題</p>
+    <div class="demo" aria-hidden="true">
+      <figure><figcaption>1 號</figcaption><b>Cream</b><i class="tag">平民</i></figure>
+      <figure><figcaption>2 號</figcaption><b>Cream</b><i class="tag">平民</i></figure>
+      <figure><figcaption>3 號</figcaption><b>Ointment</b><i class="tag u">臥底</i></figure>
+      <figure><figcaption>4 號</figcaption><b>——</b><i class="tag b">白板</i></figure>
+    </div>
+  </header>
+
+  <button class="resume" type="button" id="resume" hidden></button>
+
+  <form class="card" id="joinForm" novalidate>
+    <h2>入房</h2>
+    <label class="fld" for="code">房號（8 個數字）</label>
+    <div class="row">
+      <input class="code" id="code" name="code" inputmode="numeric" enterkeyhint="go" autocomplete="off" placeholder="0000 0000" maxlength="9">
+      <button class="btn primary fit" type="submit" id="joinBtn">入房</button>
+    </div>
+    <p class="err" id="joinErr" role="alert" hidden></p>
+  </form>
+
+  <form class="card" id="createForm" novalidate>
+    <h2>開新房</h2>
+    <div class="set">
+      <div><span class="name">玩家</span><span class="sub">3 至 20 人</span></div>
+      <div class="stepper"><button type="button" id="nDown" aria-label="減少玩家">−</button><output id="oN" aria-live="polite">5</output><button type="button" id="nUp" aria-label="增加玩家">+</button></div>
+    </div>
+    <div class="set">
+      <div><span class="name">臥底</span><span class="sub">拎另一個藥名</span></div>
+      <div class="stepper"><button type="button" id="uDown" aria-label="減少臥底">−</button><output id="oU" aria-live="polite">1</output><button type="button" id="uUp" aria-label="增加臥底">+</button></div>
+    </div>
+    <div class="set">
+      <div><span class="name">白板</span><span class="sub">冇藥名，要扮識</span></div>
+      <div class="stepper"><button type="button" id="bDown" aria-label="減少白板">−</button><output id="oB" aria-live="polite">0</output><button type="button" id="bUp" aria-label="增加白板">+</button></div>
+    </div>
+    <p class="civ" id="civLine">平民 4 人，臥底 1 人，白板 0 人</p>
+    <fieldset class="chips">
+      <legend>題庫（每間房 10 條）</legend>
+      <label class="chip"><input type="radio" name="cat" id="cat0" value="0" checked><span>綜合</span></label>
+      <label class="chip"><input type="radio" name="cat" id="cat1" value="1"><span>心血管</span></label>
+      <label class="chip"><input type="radio" name="cat" id="cat2" value="2"><span>抗感染 &amp; 微生物</span></label>
+      <label class="chip"><input type="radio" name="cat" id="cat3" value="3"><span>CNS &amp; 止痛</span></label>
+      <label class="chip"><input type="radio" name="cat" id="cat4" value="4"><span>內分泌</span></label>
+      <label class="chip"><input type="radio" name="cat" id="cat5" value="5"><span>呼吸 &amp; 腸胃</span></label>
+      <label class="chip"><input type="radio" name="cat" id="cat6" value="6"><span>劑型 &amp; 配藥</span></label>
+      <label class="chip"><input type="radio" name="cat" id="cat7" value="7"><span>藥理基礎</span></label>
+    </fieldset>
+    <button class="btn primary" type="submit" id="createBtn">開房，攞房號</button>
+  </form>
+
+  <section class="how">
+    <h2>點玩</h2>
+    <ol>
+      <li>一個人開房，將房號講俾大家。</li>
+      <li>每人喺自己部手機入房，揀一個唔同嘅座位號碼。</li>
+      <li>大家撳同一條題目，撳住睇自己嘅藥名。</li>
+      <li>輪流用一句說話形容，唔好直接講個名。白板要扮識。</li>
+      <li>投票，喺一部機度公佈邊個出局。臥底同白板出晒局，平民勝；平民唔夠人，臥底勝。</li>
+    </ol>
+    <p class="hint">房號已經包含人數、臥底數目同題庫，所以唔使登入，每部手機都會計出同一個結果。</p>
+  </section>
+</main>
+
+<style>
+.rx{background:var(--card);border:1.5px solid var(--ink);border-top-width:7px;border-radius:3px 3px 12px 12px;padding:12px 16px 14px;display:flex;flex-direction:column;gap:6px}
+.rx-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rx-k{font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--ink2)}
+.rx-code{font:700 36px/1.1 var(--mono);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.tags{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tags li{font-size:13px;font-weight:700;line-height:1.3;padding:3px 8px;border:1px solid var(--line);border-radius:6px}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.seat{appearance:none;-webkit-appearance:none;aspect-ratio:1;min-width:0;padding:0;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.seat .n{font:700 20px/1 var(--mono)}
+.seat small{font-size:11px;line-height:1;font-weight:800}
+.seat[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.seat:disabled{cursor:default}
+.seat:disabled:not(.out){color:var(--ink2);border-color:var(--line)}
+.seat.out{border-style:dashed;border-color:var(--ink2);background:transparent}
+.seat.out .n{font-size:16px;color:var(--ink2);text-decoration:line-through}
+</style>
+<main class="view" id="v-seat" hidden>
+  <div class="rx">
+    <div class="rx-top"><span class="rx-k">房號 ROOM</span><button class="link" type="button" id="copySeat">複製房號</button></div>
+    <p class="rx-code" id="seatCode">0000 0000</p>
+    <ul class="tags" id="seatTags"></ul>
+  </div>
+  <div>
+    <h2>你坐幾號？</h2>
+    <p class="hint">每人揀一個唔同嘅號碼，跟座位順時針數就最易。</p>
+  </div>
+  <div class="seats" id="seatGrid"></div>
+  <p class="hint" id="seatHint">同學未入房？叫佢哋開同一條 link，輸入上面 8 個數字。</p>
+  <button class="btn ghost" type="button" id="seatBack">返回</button>
+</main>
+
+<style>
+.me{margin-top:8px;padding-top:10px;border-top:1px dashed var(--ink);display:flex;align-items:baseline;gap:8px;font-weight:600}
+.me b{font:700 20px/1 var(--mono)}
+.me .link{margin-left:auto}
+.pack{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px;padding:20px 16px;border-radius:16px;border:1px solid var(--foil2);background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 1.5px,transparent 1.5px 7px),repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 1.5px,transparent 1.5px 7px),linear-gradient(155deg,var(--foil),var(--foil2));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 var(--foil2)}
+.pill{appearance:none;-webkit-appearance:none;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1D1700;background:radial-gradient(circle at 34% 26%,#FFF4C9 0 8%,#F8C21C 44%,#B88700 100%);box-shadow:0 0 0 5px rgba(255,255,255,.3),0 0 0 6px rgba(0,0,0,.14),0 7px 9px -3px rgba(0,0,0,.4);transition:transform .08s}
+.pill:active{transform:scale(.93)}
+.pill .n{font:700 19px/1 var(--mono)}
+.pill .mk{font-size:9.5px;line-height:1;font-weight:800}
+.pill[data-state="seen"]{box-shadow:0 0 0 5px rgba(255,255,255,.3),0 0 0 8px var(--ink)}
+.pill[data-state="done"]{background:var(--foil2);color:var(--ink);box-shadow:inset 0 3px 7px rgba(0,0,0,.3),0 0 0 2px var(--foil)}
+.rev-list{margin-top:10px;display:flex;flex-direction:column;gap:12px}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.rev h3{font:700 12px/1 var(--mono);letter-spacing:.04em;color:var(--ink2);margin-bottom:10px}
+.cmp{display:flex;flex-direction:column;gap:10px}
+.cmp-same{font-size:14px}
+.cmp-same b{font-weight:800;margin-right:6px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp-grid>div{min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cmp h4{font:700 14px/1.25 var(--mono);overflow-wrap:anywhere}
+.cmp-grid p{font-size:13.5px;line-height:1.55}
+.actions{display:flex;flex-direction:column;gap:10px}
+.confirm{border:1.5px solid var(--ink);border-radius:10px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:12px;font-weight:600}
+</style>
+<main class="view" id="v-room" hidden>
+  <div class="rx">
+    <div class="rx-top"><span class="rx-k">房號 ROOM</span><button class="link" type="button" id="copyRoom">複製房號</button></div>
+    <p class="rx-code" id="roomCode">0000 0000</p>
+    <ul class="tags" id="roomTags"></ul>
+    <p class="me">你係 <b id="roomSeat">1 號</b><button class="link" type="button" id="changeSeat">改座位</button></p>
+  </div>
+  <div>
+    <h2>10 條題目</h2>
+    <p class="hint">大家撳同一粒。每題嘅臥底都唔同。</p>
+  </div>
+  <div class="pack" id="pack"></div>
+  <section id="review" hidden>
+    <h2>已揭曉嘅配對</h2>
+    <div class="rev-list" id="reviewList"></div>
+  </section>
+  <div class="actions">
+    <button class="btn" type="button" id="nextRoom">下一間房（換過 10 條題目）</button>
+    <div class="confirm" id="nextConfirm" hidden>
+      <p id="nextText"></p>
+      <div class="row"><button class="btn primary" type="button" id="nextGo">去新房</button><button class="btn ghost" type="button" id="nextCancel">取消</button></div>
+    </div>
+    <button class="btn ghost" type="button" id="leaveRoom">離開房間</button>
+  </div>
+</main>
+
+<style>
+.play-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.play-top p{font:700 14px/1 var(--mono);color:var(--ink2)}
+.label{background:var(--card);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.label-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1.5px dashed var(--ink)}
+.label-head b{font:900 16px/1 var(--ming);letter-spacing:.08em}
+.label-head span{font:700 12px/1 var(--mono);font-variant-numeric:tabular-nums}
+.label dl{margin:0;padding:2px 14px 6px}
+.label dl>div{display:grid;grid-template-columns:3em 1fr;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.label dl>div:last-child{border-bottom:0}
+.label dl>.drug-row{grid-template-columns:1fr;gap:6px}
+.label dt{font-size:13px;font-weight:600;color:var(--ink2)}
+.label dd{margin:0;min-width:0;font-weight:700}
+.drug{height:96px;padding:6px 8px;border-radius:4px;background:var(--paper);display:flex;flex-direction:column;justify-content:center}
+.drug-word{font:700 34px/1.15 var(--mono);overflow-wrap:anywhere}
+.drug-note{font-size:14px;line-height:1.5;font-weight:600;color:var(--ink2)}
+.drug-note:empty{display:none}
+.drug[data-hidden]{background:repeating-linear-gradient(-45deg,var(--ink) 0 7px,var(--ink2) 7px 14px)}
+.drug[data-hidden]>*{visibility:hidden}
+.aux{background:var(--amber);color:var(--on-amber);border-top:1.5px solid var(--ink);padding:7px 14px;font-size:13px;font-weight:800;line-height:1.35}
+.hold{width:100%;min-height:64px;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.starter{font-weight:800}
+.judge,.answer,.answer-body{display:flex;flex-direction:column;gap:12px}
+.judge{padding-top:18px;border-top:1.5px dashed var(--ink)}
+.verdict{border:1.5px solid var(--ink);border-radius:10px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:12px}
+.verdict .who{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800}
+.verdict .link{align-self:flex-start;margin:-4px 0}
+.stamp{display:inline-block;font:900 22px/1 var(--ming);letter-spacing:.08em;padding:7px 8px 8px 10px;border:2.5px solid var(--blue);color:var(--blue);border-radius:6px;transform:rotate(-4deg)}
+.stamp.u{background:var(--amber);color:var(--on-amber);border-color:var(--ink)}
+.stamp.b{border-style:dashed;border-color:var(--ink2);color:var(--ink2)}
+.ans{margin:0;display:flex;flex-direction:column}
+.ans>div{display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.ans dt{font-size:13px;font-weight:600;color:var(--ink2)}
+.ans dd{margin:0;min-width:0;font-weight:700}
+.ans dd.w{font:700 17px/1.3 var(--mono);overflow-wrap:anywhere}
+.answer-body h3{font-size:15px;font-weight:800;margin-top:4px}
+</style>
+<main class="view" id="v-play" hidden>
+  <div class="play-top"><button class="link" type="button" id="backList">← 題目列表</button><p id="playPos">第 1 題 / 10</p></div>
+  <article class="label" aria-label="你嘅藥袋標籤">
+    <div class="label-head"><b>藥房臥底</b><span id="lblRx">Rx 0000 0000</span></div>
+    <dl>
+      <div><dt>姓名</dt><dd id="lblSeat">1 號</dd></div>
+      <div><dt>題目</dt><dd id="lblQ">第 1 題</dd></div>
+      <div class="drug-row"><dt>藥名</dt><dd><div class="drug" id="drug" data-hidden aria-live="polite"><span class="drug-word" id="drugWord"></span><span class="drug-note" id="drugNote"></span></div></dd></div>
+      <div><dt>用法</dt><dd>每輪講一句，唔好直接講出藥名。</dd></div>
+    </dl>
+    <p class="aux">只供本人查閱。請存放於其他玩家睇唔到嘅地方。</p>
+  </article>
+  <button class="btn primary hold" type="button" id="hold">撳住睇藥名</button>
+  <p class="starter" id="starter"></p>
+
+  <section class="judge" aria-labelledby="judgeH">
+    <h2 id="judgeH">投票結果</h2>
+    <p class="hint" id="judgeHint"></p>
+    <div class="seats" id="judgeGrid"></div>
+    <div class="confirm" id="confirmOut" hidden>
+      <p id="confirmOutText"></p>
+      <div class="row"><button class="btn primary" type="button" id="outYes">確定公佈</button><button class="btn ghost" type="button" id="outNo">取消</button></div>
+    </div>
+    <div class="verdict" id="verdict" hidden>
+      <p class="who"><span id="verdictWho"></span><span class="stamp" id="verdictStamp"></span></p>
+      <p id="verdictText"></p>
+      <div class="row" id="guessRow" hidden><button class="btn primary" type="button" id="guessHit">估中咗</button><button class="btn" type="button" id="guessMiss">估錯</button></div>
+      <button class="link" type="button" id="undoOut">撳錯？撤回呢個出局</button>
+    </div>
+  </section>
+
+  <section class="answer">
+    <button class="btn" type="button" id="revealBtn">揭曉答案</button>
+    <div class="confirm" id="confirmReveal" hidden>
+      <p>未玩完就揭曉，會見晒所有人嘅身份。</p>
+      <div class="row"><button class="btn primary" type="button" id="revealYes">確定揭曉</button><button class="btn ghost" type="button" id="revealNo">取消</button></div>
+    </div>
+    <div class="answer-body" id="answerBody" hidden></div>
+    <button class="btn primary" type="button" id="nextQ" hidden>下一題</button>
+  </section>
+</main>
+
+</div>
+
+<script>
+/* 核心（冇用到畫面）：同一個房號，喺任何一部手機都計出同一副牌同同一批臥底。 */
+const Core = (() => {
+  const CATS = ['綜合', '心血管', '抗感染 & 微生物', 'CNS & 止痛', '內分泌', '呼吸 & 腸胃', '劑型 & 配藥', '藥理基礎'];
+  // [類別, 詞 A, 詞 B, 相同點, A 嘅特點, B 嘅特點]
+  const BANK = [
+    [1, "ACE inhibitor", "ARB", "都係阻斷 RAAS 嘅降血壓藥，心衰同糖尿腎病都用；孕婦忌用。", "抑制 ACE，bradykinin 積聚會乾咳；藥名尾係 -pril。", "直接擋住 AT1 receptor，好少乾咳；藥名尾係 -sartan。"],
+    [1, "Amlodipine", "Diltiazem", "都係 calcium channel blocker（CCB），醫高血壓同 angina。", "Dihydropyridine：主要擴張血管；常見腳踝水腫。", "Non-dihydropyridine：會減慢心跳同 AV conduction；係 CYP3A4 inhibitor。"],
+    [1, "Warfarin", "Rivaroxaban", "都係口服抗凝血藥，AF 預防中風、醫 DVT 同 PE 都用。", "Vitamin K antagonist；要定期驗 INR；食物同藥物相互作用多；解藥係 vitamin K。", "直接抑制 Factor Xa（DOAC）；固定劑量，唔使驗 INR。"],
+    [1, "Aspirin", "Clopidogrel", "都係抗血小板藥，預防心肌梗塞同中風。", "不可逆抑制 COX-1，減少 thromboxane A2；低劑量先係抗血小板。", "阻斷 P2Y12（ADP）receptor；係 prodrug，要經 CYP2C19 活化。"],
+    [1, "Furosemide", "Hydrochlorothiazide", "都係利尿藥，都會令血鉀偏低。", "Loop diuretic：作用喺 loop of Henle，利尿力最強；血鈣會跌。", "Thiazide：作用喺 distal convoluted tubule；血鈣反而升；主要用嚟降血壓。"],
+    [1, "Atenolol", "Propranolol", "都係 beta-blocker，減慢心跳、降血壓。", "β1-selective（cardioselective）；水溶性，主要經腎排走。", "Non-selective（β1 + β2）：可引致支氣管收縮，哮喘忌用；亦用於 migraine 預防同手震。"],
+    [1, "Simvastatin", "Atorvastatin", "都係 statin：抑制 HMG-CoA reductase，降 LDL。", "半衰期短，要夜晚食；經 CYP3A4 代謝，相互作用較多。", "半衰期長，任何時間食都得；降 LDL 效力較強。"],
+    [1, "Heparin", "Enoxaparin", "都係注射用抗凝血藥，透過 antithrombin 起作用。", "Unfractionated heparin：IV 或 SC；要驗 aPTT；解藥係 protamine。", "Low molecular weight heparin：SC 注射，主要抗 Factor Xa；一般唔使常規監測，腎差要減量。"],
+    [1, "Glyceryl trinitrate (GTN)", "Isosorbide mononitrate", "都係 nitrate：釋放 nitric oxide 擴張血管，醫 angina；唔可以同 sildenafil 一齊用。", "放舌底（片或噴劑），幾分鐘見效，用嚟即時止痛。", "口服、長效，用嚟預防發作；要留一段 nitrate-free 時間防耐藥。"],
+    [1, "Digoxin", "Amiodarone", "都用於 atrial fibrillation 等心律不正。", "Cardiac glycoside：抑制 Na⁺/K⁺-ATPase；治療範圍窄，低血鉀會加重毒性。", "Class III antiarrhythmic：阻 K⁺ channel；半衰期極長；副作用涉及甲狀腺、肺、肝、眼。"],
+    [1, "Spironolactone", "Amiloride", "都係保鉀利尿藥，要小心高血鉀。", "Aldosterone antagonist；心衰可減死亡率；可引致男性乳房發育。", "直接阻斷 collecting duct 嘅 sodium channel（ENaC）；無荷爾蒙副作用。"],
+    [1, "Adrenaline", "Noradrenaline", "都係 catecholamine，急救用嘅升壓藥。", "α、β1、β2 都刺激；anaphylaxis 首選（IM），cardiac arrest 都用。", "主要刺激 α1，強力收縮血管；septic shock 首選升壓藥。"],
+
+    [2, "Amoxicillin", "Augmentin", "都係口服 penicillin 類抗生素，抑制細菌 cell wall 合成。", "單方；會俾細菌嘅 β-lactamase 破壞。", "Amoxicillin 加 clavulanic acid（β-lactamase inhibitor），抗菌譜闊啲；較易肚瀉。"],
+    [2, "Penicillin", "Cephalosporin", "都係 β-lactam：同 PBP 結合，抑制 cell wall 合成，屬 bactericidal。", "例：penicillin V、amoxicillin、cloxacillin；係最常見嘅藥物敏感之一。", "分第 1 至 5 代，代數愈高一般 Gram-negative 覆蓋愈闊；同 penicillin 有少量 cross-allergy。"],
+    [2, "Erythromycin", "Azithromycin", "都係 macrolide：同 50S ribosome 結合，抑制蛋白質合成；penicillin 敏感時可做替代。", "一日要食幾次；腸胃副作用多；係強 CYP3A4 inhibitor。", "半衰期長，一日一次、療程短（3 至 5 日）；CYP 相互作用少。"],
+    [2, "Ciprofloxacin", "Levofloxacin", "都係 fluoroquinolone：抑制 DNA gyrase；同鈣、鐵、antacid 一齊食會吸收差；有 tendon 受損風險。", "Gram-negative 最強，包括 Pseudomonas；多用於泌尿道同腸道感染。", "「Respiratory quinolone」：對 Streptococcus pneumoniae 較好，多用於肺炎；一日一次。"],
+    [2, "Vancomycin", "Gentamicin", "都係注射抗生素，要驗血藥濃度（TDM），都傷腎。", "Glycopeptide：抑制 cell wall 合成；只打 Gram-positive（例如 MRSA）；滴得太快會 red man syndrome。", "Aminoglycoside：同 30S ribosome 結合；主要打 Gram-negative；有耳毒性。"],
+    [2, "Co-trimoxazole", "Nitrofurantoin", "都常用於泌尿道感染（UTI）；G6PD 缺乏都要小心。", "Sulfamethoxazole 加 trimethoprim：連續阻斷 folate 合成；亦用於 PCP；留意嚴重皮疹（SJS）。", "只喺尿液入面夠濃度，只醫下泌尿道感染；腎功能差就無效；尿液可能變啡色。"],
+    [2, "Fluconazole", "Nystatin", "都係抗真菌藥，都醫 Candida（例如 oral thrush）。", "Azole：抑制 ergosterol 合成；口服吸收好，有全身作用；係 CYP inhibitor，相互作用多。", "Polyene：同 ergosterol 結合，喺 cell membrane 整窿；口服唔吸收，只做局部用。"],
+    [2, "Aciclovir", "Oseltamivir", "都係抗病毒藥，愈早開始食愈有效。", "醫 herpes 病毒（HSV 唇瘡、VZV 生蛇同水痘）；抑制 viral DNA polymerase。", "醫流感（influenza A 同 B）；neuraminidase inhibitor；病徵出現 48 小時內開始。"],
+    [2, "Metronidazole", "Clindamycin", "都打厭氧菌（anaerobes）。", "亦打原蟲（Trichomonas、Giardia）；飲酒會有 disulfiram-like reaction；口有金屬味。", "Lincosamide（50S）；亦打 Gram-positive cocci；最出名嘅副作用係 C. difficile 腸炎。"],
+    [2, "Isoniazid", "Rifampicin", "都係第一線抗結核藥（TB），都傷肝。", "抑制 mycolic acid 合成；會周邊神經病變，要補 pyridoxine（vitamin B6）。", "抑制 RNA polymerase；尿、汗、眼淚變橙紅色；係強力 enzyme inducer，避孕丸會失效。"],
+    [2, "Bactericidal", "Bacteriostatic", "都係形容抗生素對細菌嘅作用方式。", "直接殺死細菌，例如 β-lactam、aminoglycoside、fluoroquinolone。", "抑制細菌生長繁殖，靠免疫系統清除，例如 macrolide、tetracycline、clindamycin。"],
+    [2, "Gram-positive", "Gram-negative", "都係用 Gram stain 將細菌分類。", "厚 peptidoglycan，染成紫色；例：Staphylococcus、Streptococcus。", "薄 peptidoglycan 加 outer membrane（有 endotoxin），染成粉紅色；例：E. coli、Pseudomonas。"],
+    [2, "Antiseptic", "Disinfectant", "都係用化學方法減少微生物。", "用喺皮膚、黏膜等活組織，例如 chlorhexidine、povidone-iodine、酒精搓手液。", "用喺物件表面同儀器，例如漂白水（sodium hypochlorite）；對人體組織太刺激。"],
+    [2, "Sterilisation", "Disinfection", "都係減少微生物嘅處理程序。", "消滅所有微生物，包括 bacterial spores；例如 autoclave（高壓蒸氣 121°C）。", "消滅大部分致病微生物，但唔一定殺到 spores。"],
+
+    [3, "Paracetamol", "Ibuprofen", "都係止痛退燒藥，藥房買到。", "無明顯消炎作用；唔傷胃；過量傷肝，解藥係 N-acetylcysteine。", "NSAID：抑制 COX，有消炎作用；傷胃、傷腎，哮喘要小心；飽肚食。"],
+    [3, "Morphine", "Codeine", "都係 opioid：作用喺 μ receptor；副作用有便秘、眼瞓、呼吸抑制。", "Strong opioid，醫嚴重痛症（癌痛、手術後）。", "Weak opioid，亦用嚟止咳；係 prodrug，經 CYP2D6 變成 morphine 先有效。"],
+    [3, "Diazepam", "Zopiclone", "都加強 GABA-A receptor 嘅作用，幫助入睡；長期用有依賴風險。", "Benzodiazepine：長效；亦用於焦慮、seizure、肌肉鬆弛、戒酒。", "「Z-drug」（non-benzodiazepine）：短效，只用於失眠；可能口苦。"],
+    [3, "SSRI", "TCA", "都係抗抑鬱藥，要食 2 至 4 星期先見效。", "選擇性抑制 serotonin reuptake；過量相對安全；例：fluoxetine、sertraline。", "抑制 serotonin 同 noradrenaline reuptake，仲有 anticholinergic 副作用；過量有心臟毒性；例：amitriptyline。"],
+    [3, "Haloperidol", "Olanzapine", "都係抗精神病藥，阻斷 dopamine D2 receptor。", "Typical（第一代）：EPS（肌張力異常、靜坐不能）較多。", "Atypical（第二代）：亦阻 5-HT2A；EPS 較少，但體重、血糖、血脂升得多。"],
+    [3, "Levodopa", "Pramipexole", "都係 Parkinson's disease 用藥，補返 dopamine 嘅作用。", "Dopamine 嘅 precursor；要同 carbidopa 或 benserazide 一齊用；最有效，但長期用會 dyskinesia。", "Dopamine agonist：直接刺激 D2 receptor；可引致突然入睡、衝動控制障礙。"],
+    [3, "Phenytoin", "Carbamazepine", "都係抗癲癇藥：阻 Na⁺ channel；都係 enzyme inducer。", "Zero-order kinetics，治療範圍窄，要 TDM；牙肉增生、多毛。", "亦醫 trigeminal neuralgia；會低血鈉；華人用之前驗 HLA-B*1502（SJS 風險）。"],
+    [3, "Sodium valproate", "Lamotrigine", "都係廣譜抗癲癇藥，亦用於 bipolar disorder。", "Enzyme inhibitor；致畸風險高，育齡女性盡量避免；傷肝、體重增加。", "嚴重皮疹（SJS）風險，要慢慢加劑量；同 valproate 一齊用要減量。"],
+    [3, "Lidocaine", "Bupivacaine", "都係 amide 類局部麻醉藥：阻 Na⁺ channel。", "起效快、作用時間較短；亦係 class Ib antiarrhythmic。", "起效慢啲、作用時間長；心臟毒性較大；常用於 spinal 同 epidural。"],
+    [3, "Naloxone", "Flumazenil", "都係解毒劑，屬 competitive antagonist；作用時間短，可能要重複俾。", "Opioid antagonist：解 opioid 過量引起嘅呼吸抑制。", "Benzodiazepine antagonist：解 benzodiazepine 過量；可能誘發 seizure。"],
+    [3, "Donepezil", "Memantine", "都係 Alzheimer's disease 用藥，只可以減慢衰退，唔可以根治。", "Acetylcholinesterase inhibitor：增加腦內 acetylcholine；副作用有噁心、肚瀉、心跳慢。", "NMDA receptor antagonist：減少 glutamate 過度刺激；中度至嚴重期用。"],
+    [3, "Celecoxib", "Diclofenac", "都係 NSAID，消炎止痛；都要留意心血管同腎風險。", "COX-2 selective：傷胃風險較低。", "Non-selective COX inhibitor：傷胃風險較高；有外用 gel。"],
+
+    [4, "Metformin", "Gliclazide", "都係二型糖尿病口服降血糖藥。", "Biguanide：減少肝臟製造葡萄糖；單用唔會低血糖；常見腸胃不適；第一線。", "Sulfonylurea：刺激 β-cell 分泌 insulin；會低血糖、體重增加。"],
+    [4, "Insulin glargine", "Insulin aspart", "都係 insulin analogue，皮下注射。", "Long-acting（basal）：無明顯 peak，維持約 24 小時，一日一次。", "Rapid-acting（bolus）：10 至 20 分鐘起效，餐前即打，控制餐後血糖。"],
+    [4, "Levothyroxine", "Carbimazole", "都係甲狀腺藥。", "T4 補充劑，醫 hypothyroidism；早餐前空肚食，同鈣片、鐵劑隔開。", "減少甲狀腺素合成，醫 hyperthyroidism；發燒、喉嚨痛要即刻驗血（agranulocytosis）。"],
+    [4, "Prednisolone", "Dexamethasone", "都係 glucocorticoid（類固醇），消炎同抑制免疫。", "中效；效力約為 hydrocortisone 嘅 4 倍；有少量 mineralocorticoid 作用。", "長效；效力約為 hydrocortisone 嘅 25 至 30 倍；幾乎無 mineralocorticoid 作用。"],
+    [4, "DPP-4 inhibitor", "SGLT2 inhibitor", "都係二型糖尿病口服藥，單用好少低血糖。", "藥名尾係 -gliptin：減慢 incretin 分解，按血糖高低增加 insulin 分泌；體重不變。", "藥名尾係 -gliflozin：令葡萄糖由尿排走；減重，保護心同腎；泌尿生殖道感染較多。"],
+    [4, "Type 1 diabetes", "Type 2 diabetes", "都係血糖長期過高嘅 diabetes mellitus。", "自體免疫破壞 β-cell，完全缺乏 insulin；多數後生發病；一定要打 insulin；易 DKA。", "Insulin resistance 加分泌相對不足；同肥胖、遺傳有關；先改生活習慣同食口服藥。"],
+    [4, "Hydrocortisone", "Fludrocortisone", "都係 corticosteroid，腎上腺功能不足（Addison's disease）補充治療會用。", "主要係 glucocorticoid 作用，等同人體嘅 cortisol。", "主要係 mineralocorticoid 作用：保鈉排鉀，維持血壓。"],
+    [4, "Alendronate", "Calcium carbonate", "都同骨質疏鬆（osteoporosis）治療有關。", "Bisphosphonate：抑制 osteoclast；每星期一次，朝早空肚用一大杯清水送服，之後 30 分鐘保持坐直或企。", "鈣補充劑；隨餐食吸收較好；會阻礙 levothyroxine、tetracycline、quinolone 吸收，要隔開。"],
+    [4, "Combined oral contraceptive", "Progestogen-only pill", "都係口服避孕丸，要每日定時食。", "Oestrogen 加 progestogen：抑制排卵；增加血栓風險；35 歲以上吸煙者忌用。", "只含 progestogen；適合餵母乳或者唔用得 oestrogen 嘅人；傳統款式遲食唔可以超過 3 小時。"],
+    [4, "Carbimazole", "Propylthiouracil", "都係抗甲狀腺藥（thionamide），都可引致 agranulocytosis。", "一日一次；一般情況下首選。", "額外抑制 T4 轉 T3；懷孕頭三個月首選；肝毒性較大。"],
+    [4, "Hypoglycaemia", "Hyperglycaemia", "都係糖尿病人會遇到嘅血糖問題。", "血糖過低：手震、出冷汗、心跳、肚餓、神智不清；即刻食 15 g 糖（例如果汁、葡萄糖）。", "血糖過高：口渴、多尿、疲倦；嚴重可致 DKA。"],
+
+    [5, "Salbutamol", "Salmeterol", "都係吸入式 β2 agonist，放鬆支氣管平滑肌。", "SABA 短效：幾分鐘起效，維持 4 至 6 小時；氣喘發作時急救用。", "LABA 長效：維持約 12 小時；每日定時用，哮喘一定要同 ICS 一齊用，唔可以急救。"],
+    [5, "Ipratropium", "Tiotropium", "都係吸入式 antimuscarinic 支氣管擴張劑，主要用於 COPD；會口乾。", "SAMA 短效：一日用幾次。", "LAMA 長效：一日一次，維持 24 小時。"],
+    [5, "Omeprazole", "Famotidine", "都係減少胃酸分泌嘅藥，醫胃酸倒流同胃潰瘍。", "PPI：不可逆抑制 proton pump（H⁺/K⁺-ATPase）；抑酸最強；飯前 30 至 60 分鐘食。", "H2 receptor antagonist：阻斷 histamine H2 receptor；抑酸較弱，起效較快。"],
+    [5, "Lactulose", "Senna", "都係通便藥（laxative）。", "Osmotic laxative：留水喺腸入面令大便變軟；要 1 至 2 日先見效；亦用於 hepatic encephalopathy。", "Stimulant laxative：刺激腸壁蠕動；8 至 12 小時見效，通常瞓前食；可能肚絞痛。"],
+    [5, "Metoclopramide", "Domperidone", "都係 dopamine D2 antagonist：止嘔兼促進胃排空。", "入到腦，可引致 EPS（急性肌張力異常，後生女性較常見）。", "唔易過 blood–brain barrier，EPS 少；但有 QT prolongation 風險。"],
+    [5, "ICS", "LABA", "都係哮喘同 COPD 長期控制用嘅吸入劑，常做埋一支 combination inhaler。", "Inhaled corticosteroid：控制氣道發炎；用後要漱口，預防 oral thrush 同聲沙。", "Long-acting β2 agonist：擴張支氣管；哮喘唔可以單獨用。"],
+    [5, "MDI", "DPI", "都係手提式吸入器（inhaler）。", "Metered-dose inhaler：有 propellant 嘅噴霧；要「撳」同「吸」夾得準；慢慢深吸；可以加 spacer。", "Dry powder inhaler：靠自己吸氣帶出藥粉；要快而用力咁吸；唔好向入面呼氣。"],
+    [5, "Chlorphenamine", "Loratadine", "都係 antihistamine（H1 antagonist），醫敏感、流鼻水、痕癢。", "第一代：入到腦，令人眼瞓；有 anticholinergic 副作用；一日食幾次。", "第二代：唔易入腦，唔眼瞓；一日一次。"],
+    [5, "Dextromethorphan", "Guaifenesin", "都係咳藥水常見成分。", "Antitussive（鎮咳）：壓抑腦部咳嗽中樞；用於乾咳。", "Expectorant（祛痰）：令痰稀啲、易咳出；用於有痰咳。"],
+    [5, "Loperamide", "Oral rehydration salts", "都係肚瀉時會用。", "作用喺腸道 μ-opioid receptor，減慢腸蠕動；有血便或發燒就唔好用。", "補充水份同電解質，預防脫水；本身唔會止瀉。"],
+    [5, "Pseudoephedrine", "Xylometazoline", "都係 decongestant（通鼻塞）：刺激 α receptor，收縮鼻黏膜血管。", "口服：有全身副作用（血壓升、心跳、失眠）；高血壓要小心。", "噴鼻或滴鼻：局部作用、起效快；連續用超過 7 日會反彈性鼻塞。"],
+    [5, "Montelukast", "Theophylline", "都係哮喘口服藥，通常做 add-on。", "Leukotriene receptor antagonist；一日一次，夜晚食；留意情緒同行為改變。", "Methylxanthine：抑制 phosphodiesterase；治療範圍窄，要 TDM；吸煙會令血藥濃度跌。"],
+
+    [6, "Cream", "Ointment", "都係外用半固體劑型，搽皮膚用。", "含水份多，易推開、唔笠、易洗走；適合濕潤或滲液嘅位置。", "油性基底（例如 paraffin），封住水份、較笠；適合乾燥、厚皮、脫屑嘅位置。"],
+    [6, "Tablet", "Capsule", "都係口服固體劑型。", "藥粉壓成片；部分有刻線可以切開。", "藥物裝喺 gelatin 殼入面（硬殼裝粉粒，軟殼裝液體）；一般唔好自行打開。"],
+    [6, "Suspension", "Solution", "都係液體劑型，方便小朋友或者吞嚥困難嘅人。", "藥物粒子唔溶，懸浮喺液體入面；用前要搖勻（shake well）。", "藥物完全溶解，清澈均勻；唔使搖。"],
+    [6, "Enteric-coated", "Sustained-release", "都係特別設計嘅口服劑型，唔可以咬碎或者磨碎。", "外層耐胃酸，去到小腸先溶；保護個胃，或者保護藥物唔俾胃酸破壞。", "慢慢釋放藥物，藥效維持耐啲，可以減少服藥次數。"],
+    [6, "Eye drops", "Eye ointment", "都係無菌眼用製劑，開封後一般 4 星期就要棄掉。", "液體，接觸時間短，日間用方便；兩種眼藥水之間最少隔 5 分鐘。", "接觸時間長，但會令視力模糊，多數瞓前用；同眼藥水一齊用時，藥膏最後先用。"],
+    [6, "Suppository", "Pessary", "都係塞入體腔、喺體溫下溶化嘅固體劑型。", "塞肛門（PR）；例：glycerin、paracetamol、bisacodyl。", "塞陰道（PV）；例：clotrimazole。"],
+    [6, "QID", "Q6H", "都係一日 4 次。", "Quater in die：喺清醒時間分 4 次（例如早、午、晚、瞓前）。", "每 6 小時一次，24 小時平均分佈；要保持血藥濃度時用。"],
+    [6, "PRN", "STAT", "都係處方上嘅拉丁文縮寫，都唔係定時服用。", "Pro re nata：有需要時先用；要留意最高劑量同相隔時間。", "Statim：即刻用一次。"],
+    [6, "IM", "IV", "都係注射途徑，避開 first-pass metabolism。", "Intramuscular 肌肉注射：吸收要時間；每次容量有限。", "Intravenous 靜脈注射：直接入血，bioavailability 100%，起效最快。"],
+    [6, "PO", "SL", "都係經口用藥。", "Per os 吞落肚：經腸胃吸收，有 first-pass metabolism。", "Sublingual 放舌底：經口腔黏膜直接入血，避開 first-pass，起效快（例：GTN）。"],
+    [6, "Ampoule", "Vial", "都係裝注射劑嘅玻璃容器。", "全玻璃密封，拗斷樽頸打開；只用一次；抽藥建議用 filter needle。", "膠塞加鋁蓋，用針刺穿膠塞抽藥；有啲可以多次抽用。"],
+    [6, "Syrup", "Elixir", "都係甜味口服溶液。", "高濃度糖水基底，一般唔含酒精；糖尿病人要留意。", "含酒精嘅甜味溶液；小朋友要留意。"],
+    [6, "AC", "PC", "都係處方縮寫，講明同食飯嘅關係。", "Ante cibum：飯前。", "Post cibum：飯後。"],
+    [6, "mg", "mcg", "都係重量單位。", "Milligram：1 mg 等於 1000 mcg。", "Microgram：處方上建議寫全寫，避免睇錯做 mg（相差 1000 倍）。"],
+
+    [7, "Agonist", "Antagonist", "都會同 receptor 結合（有 affinity）。", "結合後激活 receptor、產生反應；例：salbutamol、morphine。", "結合但唔激活，擋住 agonist；例：naloxone、atenolol。"],
+    [7, "Pharmacokinetics", "Pharmacodynamics", "藥理學兩大支柱，合埋解釋劑量同效果嘅關係。", "身體點處理藥物：absorption、distribution、metabolism、excretion（ADME）。", "藥物點影響身體：作用機制、receptor、劑量同反應嘅關係。"],
+    [7, "Enzyme inducer", "Enzyme inhibitor", "都會改變 CYP450 代謝，引起藥物相互作用。", "加快其他藥代謝，血藥濃度跌；例：rifampicin、carbamazepine、phenytoin；要幾日至幾星期先完全出現。", "減慢其他藥代謝，血藥濃度升、毒性增；例：clarithromycin、azole antifungal、grapefruit juice；好快出現。"],
+    [7, "Loading dose", "Maintenance dose", "都係劑量設計嘅概念，目標係達到並保持穩定血藥濃度。", "開始時俾一個較大劑量，快啲到目標濃度；取決於 volume of distribution。", "之後定時俾，補返排走咗嘅藥；取決於 clearance。"],
+    [7, "Efficacy", "Potency", "都由 dose–response curve 睇出嚟，形容隻藥「有幾勁」。", "藥物可以達到嘅最大效果（Emax）；臨床上通常較重要。", "達到某個效果要幾多劑量（EC50）；劑量愈細，potency 愈高。"],
+    [7, "First-order kinetics", "Zero-order kinetics", "都係形容藥物排除（elimination）嘅速度模式。", "每段時間排走固定「比例」；半衰期固定；大部分藥物屬於呢種。", "每段時間排走固定「份量」（酵素飽和）；例：酒精、高劑量 phenytoin。"],
+    [7, "Tolerance", "Dependence", "都係長期用藥（例如 opioid、benzodiazepine）後出現嘅現象。", "同一劑量效果愈嚟愈弱，要加劑量先有同樣效果。", "身體適應咗隻藥，突然停藥會有 withdrawal 症狀。"],
+    [7, "Sympathetic", "Parasympathetic", "都屬於 autonomic nervous system，控制心跳、內臟同腺體。", "Fight or flight：心跳加快、支氣管擴張、瞳孔放大；主要靠 noradrenaline。", "Rest and digest：心跳減慢、腸蠕動同分泌增加、瞳孔縮細；靠 acetylcholine。"],
+    [7, "Muscarinic receptor", "Nicotinic receptor", "都係 acetylcholine 嘅 receptor。", "G-protein coupled receptor；喺副交感神經嘅目標器官；俾 atropine 阻斷。", "Ligand-gated ion channel；喺 neuromuscular junction 同 autonomic ganglia。"],
+    [7, "Side effect", "Drug allergy", "都係用藥後出現嘅不良反應（ADR）。", "同藥理作用有關、可以預測、同劑量有關（Type A）；例：opioid 引致便秘。", "免疫系統反應、難以預測、同劑量無關（Type B）；例：penicillin 出疹；以後要避免再用。"],
+    [7, "Generic name", "Brand name", "都係藥物嘅名。", "國際通用嘅成分名，例如 paracetamol；一種成分只有一個。", "藥廠註冊嘅商標名，例如 Panadol；同一成分可以有好多個。"],
+    [7, "Competitive antagonist", "Non-competitive antagonist", "都係 antagonist，會減低 agonist 嘅效果。", "同 agonist 爭同一個結合位；加大 agonist 劑量可以克服（curve 右移，Emax 不變）。", "加幾多 agonist 都克服唔到（Emax 下降）。"]
+  ];
+
+  // 房號 = 7 位資料（人數、臥底、白板、題庫、種子，打亂咗）+ 1 位 Damm 檢查碼，打錯一個數字會即刻發現。
+  const SEEDS = 5787, SPACE = 10000000, MUL = 3141593, ADD = 2718281;
+  const DAMM = ['0317598642', '7092154863', '4206871359', '1750983426', '6123045978', '3674209581', '5869720134', '8945362017', '9438617205', '2581436790'];
+  const damm = s => { let i = 0; for (const ch of s) i = +DAMM[i][+ch]; return i; };
+  const INV = (() => { let r0 = SPACE, r1 = MUL, t0 = 0, t1 = 1; while (r1) { const q = Math.floor(r0 / r1); [r0, r1] = [r1, r0 - q * r1]; [t0, t1] = [t1, t0 - q * t1]; } return ((t0 % SPACE) + SPACE) % SPACE; })();
+
+  const valid = (N, U, B, C) => [N, U, B, C].every(Number.isInteger) && N >= 3 && N <= 20 && U >= 0 && U <= 3 && B >= 0 && B <= 2 && U + B >= 1 && N - U - B > U + B && C >= 0 && C < CATS.length;
+  const defaults = N => N <= 5 ? [1, 0] : N <= 8 ? [1, 1] : N <= 12 ? [2, 1] : N <= 16 ? [3, 1] : [3, 2];
+
+  function encode(N, U, B, C, seed) {
+    const idx = (((N - 3) * 4 + U) * 3 + B) * 8 + C;
+    const s = String(((idx * SEEDS + seed) * MUL + ADD) % SPACE).padStart(7, '0');
+    return s + damm(s);
+  }
+  function decode(code) {
+    if (typeof code !== 'string' || !/^\d{8}$/.test(code) || damm(code) !== 0) return null;
+    const x = (((+code.slice(0, 7) - ADD + SPACE) % SPACE) * INV) % SPACE;
+    let idx = Math.floor(x / SEEDS);
+    const seed = x % SEEDS, C = idx % 8; idx = (idx - C) / 8;
+    const B = idx % 3; idx = (idx - B) / 3;
+    const U = idx % 4, N = (idx - U) / 4 + 3;
+    if (!valid(N, U, B, C)) return null;
+    const room = { code, N, U, B, C, seed };
+    room.deck = deckFor(room);
+    return room;
+  }
+
+  // 只用整數運算嘅隨機數，唔同牌子手機結果一樣。
+  function xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return (h ^= h >>> 16) >>> 0; };
+  }
+  function mulberry32(a) {
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  const rngFor = key => mulberry32(xmur3(key)());
+  function shuffle(arr, rnd) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  // 抽 10 條：揀咗類別就喺嗰類抽；綜合就每類輪流抽，等各科都有。
+  function deckFor(room) {
+    const rnd = rngFor(room.code + '|deck'), byCat = new Map();
+    BANK.forEach((p, i) => { if (!room.C || p[0] === room.C) { if (!byCat.has(p[0])) byCat.set(p[0], []); byCat.get(p[0]).push(i); } });
+    const piles = shuffle([...byCat.keys()], rnd).map(c => shuffle(byCat.get(c), rnd));
+    const longest = Math.max(...piles.map(p => p.length)), out = [];
+    for (let r = 0; r < longest && out.length < 10; r++) for (const pile of piles) if (r < pile.length && out.length < 10) out.push(pile[r]);
+    return shuffle(out, rnd);
+  }
+
+  const cache = new Map();
+  function quiz(room, q) {
+    const key = room.code + '|' + q;
+    if (cache.has(key)) return cache.get(key);
+    const rnd = rngFor(room.code + '|q' + q);
+    const order = shuffle(Array.from({ length: room.N }, (_, i) => i + 1), rnd);
+    const under = order.slice(0, room.U), blank = order.slice(room.U, room.U + room.B);
+    const pair = BANK[room.deck[q - 1]], flip = rnd() < 0.5;
+    const speakers = order.filter(s => !blank.includes(s)).sort((a, b) => a - b);
+    const z = {
+      pair, civ: flip ? pair[2] : pair[1], uc: flip ? pair[1] : pair[2], under, blank,
+      first: speakers[Math.floor(rnd() * speakers.length)],
+      role: s => under.includes(s) ? 'u' : blank.includes(s) ? 'b' : 'c'
+    };
+    cache.set(key, z);
+    return z;
+  }
+  const nextCode = room => encode(room.N, room.U, room.B, room.C, (room.seed + 1) % SEEDS);
+
+  return { CATS, BANK, SEEDS, valid, defaults, encode, decode, quiz, nextCode, damm };
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const { CATS, SEEDS, valid, defaults, encode, decode, quiz, nextCode } = Core;
+  const $ = id => document.getElementById(id);
+  const ROLE = { c: '平民', u: '臥底', b: '白板' };
+  const fmt = c => c.slice(0, 4) + ' ' + c.slice(4);
+  const seatsText = a => a.slice().sort((x, y) => x - y).map(s => s + ' 號').join('、');
+
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const k in props || {}) {
+      const v = props[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'state') n.dataset.state = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids) if (kid != null) n.append(kid);
+    return n;
+  }
+
+  /* 儲存：只係呢部機嘅方便（座位、進度）。邊個係臥底唔靠佢，全部由房號計出嚟。 */
+  const KEY = 'yaofong-wodai-v1';
+  let store = { rooms: {}, last: null };
+  function load() {
+    try {
+      const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (o && typeof o === 'object' && o.rooms && typeof o.rooms === 'object') store = { rooms: o.rooms, last: o.last || null };
+    } catch (e) {}
+  }
+  function save() {
+    try {
+      Object.keys(store.rooms).sort((a, b) => ((store.rooms[b] || {}).t || 0) - ((store.rooms[a] || {}).t || 0)).slice(8).forEach(c => { delete store.rooms[c]; });
+      localStorage.setItem(KEY, JSON.stringify(store));
+    } catch (e) {}
+  }
+  function rec(code) {
+    let r = store.rooms[code];
+    if (!r || typeof r !== 'object') r = store.rooms[code] = { seat: null, qs: {}, t: Date.now() };
+    if (!r.qs || typeof r.qs !== 'object') r.qs = {};
+    return r;
+  }
+  function qrec(code, q) {
+    const r = rec(code);
+    let x = r.qs[q];
+    if (!x || typeof x !== 'object') x = r.qs[q] = {};
+    if (!Array.isArray(x.out)) x.out = [];
+    if (!x.guess || typeof x.guess !== 'object') x.guess = {};
+    return x;
+  }
+
+  const S = { view: 'home', room: null, seat: null, q: null, pendingOut: null };
+  const F = { N: 5, U: 1, B: 0, touched: false };
+
+  function show(view) {
+    S.view = view;
+    ['home', 'seat', 'room', 'play'].forEach(v => { $('v-' + v).hidden = v !== view; });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function setHash(code) {
+    const want = code ? '#room-' + code : '';
+    try { if (location.hash !== want) location.replace(want || '#'); } catch (e) {}
+  }
+  function fillTags(ul, room) {
+    ul.replaceChildren(...[room.N + ' 人', '臥底 ' + room.U, '白板 ' + room.B, CATS[room.C]].map(t => el('li', { text: t })));
+  }
+  // 放喺自己網站（例如 GitHub Pages）時，條網址連埋房號就係邀請 link，同學一開就入到房。喺 Claude 入面就只係複製房號。
+  const STANDALONE = (() => { try { return window.top === window.self && /^https?:$/.test(location.protocol); } catch (e) { return false; } })();
+  const SHARE_LABEL = !STANDALONE ? '複製房號' : navigator.share ? '分享邀請 link' : '複製邀請 link';
+  function copyCode(btn) {
+    const text = fmt(S.room.code);
+    const say = msg => { btn.textContent = msg; setTimeout(() => { btn.textContent = SHARE_LABEL; }, 2200); };
+    const copy = str => {
+      try { navigator.clipboard.writeText(str).then(() => say('已複製'), () => say('複製唔到，請手動抄低')); }
+      catch (e) { say('複製唔到，請手動抄低'); }
+    };
+    if (!STANDALONE) { copy('藥房臥底 房號 ' + text); return; }
+    const url = location.origin + location.pathname + '#room-' + S.room.code;
+    const msg = `藥房臥底 房號 ${text}，開條 link 就入到房，再揀自己嘅座位號碼：`;
+    if (navigator.share) navigator.share({ title: '藥房臥底', text: msg, url }).catch(e => { if (!e || e.name !== 'AbortError') copy(msg + '\n' + url); });
+    else copy(msg + '\n' + url);
+  }
+
+  /* ---------- 主頁 ---------- */
+  function renderHome() {
+    const last = store.last ? decode(store.last) : null;
+    const seat = last && store.rooms[last.code] ? store.rooms[last.code].seat : null;
+    const r = $('resume');
+    r.hidden = !(last && seat);
+    if (last && seat) r.textContent = `返回上次嘅房 ${fmt(last.code)}（你係 ${seat} 號）`;
+    renderCreate();
+  }
+  function renderCreate() {
+    const { N, U, B } = F;
+    $('oN').textContent = N; $('oU').textContent = U; $('oB').textContent = B;
+    $('civLine').textContent = `平民 ${N - U - B} 人，臥底 ${U} 人，白板 ${B} 人`;
+    $('nDown').disabled = N <= 3; $('nUp').disabled = N >= 20;
+    $('uDown').disabled = !(U >= 1 && U - 1 + B >= 1); $('uUp').disabled = !valid(N, U + 1, B, 0);
+    $('bDown').disabled = !(B >= 1 && U + B - 1 >= 1); $('bUp').disabled = !valid(N, U, B + 1, 0);
+  }
+  function stepN(d) {
+    F.N = Math.max(3, Math.min(20, F.N + d));
+    if (!F.touched) [F.U, F.B] = defaults(F.N);
+    while (!valid(F.N, F.U, F.B, 0)) {
+      if (F.B > 0 && F.U + F.B > 1) F.B--;
+      else if (F.U > 1) F.U--;
+      else break;
+    }
+    renderCreate();
+  }
+  function stepRole(key, d) {
+    const U = F.U + (key === 'U' ? d : 0), B = F.B + (key === 'B' ? d : 0);
+    if (!valid(F.N, U, B, 0)) return;
+    F.U = U; F.B = B; F.touched = true;
+    renderCreate();
+  }
+
+  /* ---------- 入房、揀座位 ---------- */
+  function openRoom(code) {
+    const room = decode(code);
+    if (!room) return false;
+    S.room = room; S.q = null; S.pendingOut = null;
+    const r = rec(code);
+    r.t = Date.now(); store.last = code;
+    S.seat = Number.isInteger(r.seat) && r.seat >= 1 && r.seat <= room.N ? r.seat : null;
+    save(); setHash(code);
+    if (S.seat) { renderRoom(); show('room'); } else { renderSeat(); show('seat'); }
+    return true;
+  }
+  function renderSeat() {
+    const room = S.room;
+    $('seatCode').textContent = fmt(room.code);
+    fillTags($('seatTags'), room);
+    const g = $('seatGrid');
+    g.replaceChildren();
+    for (let s = 1; s <= room.N; s++) g.append(el('button', { class: 'seat', type: 'button', 'aria-pressed': String(s === S.seat), 'aria-label': s + ' 號', onclick: () => pickSeat(s) }, el('span', { class: 'n', text: s })));
+  }
+  function pickSeat(s) {
+    rec(S.room.code).seat = s; S.seat = s;
+    save(); renderRoom(); show('room');
+  }
+  function leaveRoom() {
+    S.room = null; S.seat = null; S.q = null;
+    setHash(''); renderHome(); show('home');
+  }
+
+  /* ---------- 房間：一排十粒 ---------- */
+  function compare(z, room) {
+    const p = z.pair;
+    const col = (w, note) => {
+      const civ = w === z.civ;
+      return el('div', null, el('h4', { text: w }), el('span', { class: 'tag' + (civ ? '' : room.U ? ' u' : ' b'), text: civ ? '平民' : room.U ? '臥底' : '今題冇人拎' }), el('p', { text: note }));
+    };
+    return el('div', { class: 'cmp' }, el('p', { class: 'cmp-same' }, el('b', { text: '相同' }), p[3]), el('div', { class: 'cmp-grid' }, col(p[1], p[4]), col(p[2], p[5])));
+  }
+  function renderRoom() {
+    const room = S.room, r = rec(room.code);
+    $('roomCode').textContent = fmt(room.code);
+    $('roomSeat').textContent = S.seat + ' 號';
+    fillTags($('roomTags'), room);
+    const pack = $('pack'), list = $('reviewList');
+    pack.replaceChildren(); list.replaceChildren();
+    let any = false;
+    for (let q = 1; q <= 10; q++) {
+      const st = r.qs[q] || {}, state = st.rev ? 'done' : st.seen ? 'seen' : 'fresh';
+      const mark = state === 'done' ? '已揭曉' : state === 'seen' ? '睇過' : '';
+      pack.append(el('button', { class: 'pill', type: 'button', state, 'aria-label': `第 ${q} 題` + (mark ? '，' + mark : ''), onclick: () => openQ(q) }, el('span', { class: 'n', text: q }), mark ? el('span', { class: 'mk', text: mark }) : null));
+      if (st.rev) {
+        any = true;
+        const z = quiz(room, q);
+        list.append(el('article', { class: 'rev' }, el('h3', { text: `第 ${q} 題 · ${CATS[z.pair[0]]}` }), compare(z, room)));
+      }
+    }
+    $('review').hidden = !any;
+    $('nextConfirm').hidden = true;
+  }
+
+  /* ---------- 題目 ---------- */
+  function openQ(q) {
+    if (!S.room || !S.seat) return;
+    S.q = q; S.pendingOut = null;
+    show('play'); renderPlay();
+  }
+  function outcome(room, q) {
+    const z = quiz(room, q), st = qrec(room.code, q);
+    st.out = st.out.filter((s, i, a) => Number.isInteger(s) && s >= 1 && s <= room.N && a.indexOf(s) === i);
+    const n = { c: 0, u: 0, b: 0 };
+    let alive = 0;
+    for (let s = 1; s <= room.N; s++) if (!st.out.includes(s)) { alive++; n[z.role(s)]++; }
+    const last = st.out.length ? st.out[st.out.length - 1] : null;
+    const lastRole = last ? z.role(last) : null;
+    let state = 'playing';
+    if (st.out.some(s => st.guess[s] === 'hit')) state = 'blank';
+    else if (lastRole === 'b' && !st.guess[last]) state = 'guess';
+    else if (n.u + n.b === 0) state = 'civ';
+    else if (n.c <= n.u + n.b) state = 'bad';
+    return { state, alive, last, lastRole, n };
+  }
+  function fitDrug() {
+    const box = $('drug'), w = $('drugWord'), text = w.textContent;
+    const avail = box.clientWidth - 16;
+    if (!text || avail <= 0) return;
+    const toks = text.split(' '), maxH = $('drugNote').textContent ? 58 : 84;
+    let fs = 36;
+    for (; fs > 15; fs--) {
+      const per = Math.floor(avail / (fs * 0.62));
+      let lines = 1, cur = 0, ok = true;
+      for (const t of toks) {
+        if (t.length > per) { ok = false; break; }
+        if (cur && cur + 1 + t.length > per) { lines++; cur = t.length; } else cur += (cur ? 1 : 0) + t.length;
+      }
+      if (ok && lines * fs * 1.15 <= maxH) break;
+    }
+    w.style.fontSize = fs + 'px';
+  }
+  function reveal(on) {
+    const d = $('drug');
+    if (on) {
+      d.removeAttribute('data-hidden');
+      const st = qrec(S.room.code, S.q);
+      if (!st.seen) { st.seen = true; save(); }
+    } else d.setAttribute('data-hidden', '');
+    $('hold').classList.toggle('is-down', on);
+  }
+  function renderPlay() {
+    const room = S.room, q = S.q, z = quiz(room, q), role = z.role(S.seat);
+    $('playPos').textContent = `第 ${q} 題 / 10`;
+    $('lblRx').textContent = 'Rx ' + fmt(room.code);
+    $('lblSeat').textContent = S.seat + ' 號';
+    $('lblQ').textContent = `第 ${q} 題`;
+    $('drugWord').textContent = role === 'b' ? '白板' : role === 'u' ? z.uc : z.civ;
+    $('drugNote').textContent = role === 'b' ? '你冇藥名。聽人講，扮識。' : '';
+    reveal(false); fitDrug();
+    $('starter').textContent = `由 ${z.first} 號開始，順時針每人講一句。`;
+    renderJudge(); renderAnswer();
+  }
+  function renderJudge() {
+    const room = S.room, q = S.q, z = quiz(room, q), st = qrec(room.code, q), o = outcome(room, q), live = o.state === 'playing';
+    if (!live) S.pendingOut = null;
+    const g = $('judgeGrid');
+    g.replaceChildren();
+    for (let s = 1; s <= room.N; s++) {
+      const out = st.out.includes(s);
+      g.append(el('button', {
+        class: 'seat' + (out ? ' out' : ''), type: 'button', disabled: out || !live, 'aria-pressed': String(S.pendingOut === s),
+        'aria-label': s + ' 號' + (out ? '，已出局，' + ROLE[z.role(s)] : ''), onclick: () => { S.pendingOut = s; renderJudge(); }
+      }, el('span', { class: 'n', text: s }), out ? el('small', { text: ROLE[z.role(s)] }) : null));
+    }
+    $('judgeHint').textContent = live
+      ? (st.out.length ? `第 ${st.out.length + 1} 輪：每人再講一句，然後投票。` : '投完票，喺其中一部機撳出局嗰個號碼，就會公佈佢嘅身份。')
+      : o.state === 'guess' ? '等白板估藥名。' : '呢題完咗。';
+    $('confirmOut').hidden = !(live && S.pendingOut);
+    if (S.pendingOut) $('confirmOutText').textContent = `${S.pendingOut} 號出局？撳確定就會公佈佢嘅身份。`;
+    $('verdict').hidden = !o.last;
+    if (o.last) {
+      $('verdictWho').textContent = o.last + ' 號係';
+      const stamp = $('verdictStamp');
+      stamp.textContent = ROLE[o.lastRole];
+      stamp.className = 'stamp ' + o.lastRole;
+      const bad = room.U && room.B ? '臥底同白板' : room.U ? '臥底' : '白板';
+      $('verdictText').textContent = {
+        playing: (st.guess[o.last] === 'miss' ? '白板估錯。' : '') + `遊戲繼續，仲有 ${o.alive} 人。`,
+        guess: '白板而家大聲估一次平民嘅藥名。有平民話啱，就白板勝。',
+        civ: `平民勝。${bad}出晒局。`,
+        bad: (o.n.u ? '臥底勝。' : '白板勝。') + '平民已經唔夠人。',
+        blank: '白板勝。估中咗平民嘅藥名。'
+      }[o.state];
+      $('guessRow').hidden = o.state !== 'guess';
+    }
+  }
+  function renderAnswer() {
+    const room = S.room, q = S.q, z = quiz(room, q), st = qrec(room.code, q), o = outcome(room, q);
+    const over = o.state === 'civ' || o.state === 'bad' || o.state === 'blank';
+    const btn = $('revealBtn');
+    btn.hidden = !!st.rev;
+    btn.classList.toggle('primary', over);
+    btn.textContent = over ? '揭曉答案同溫書重點' : '揭曉答案';
+    btn.dataset.over = over ? '1' : '';
+    $('confirmReveal').hidden = true;
+    const body = $('answerBody');
+    body.hidden = !st.rev;
+    body.replaceChildren();
+    if (st.rev) {
+      const dl = el('dl', { class: 'ans' });
+      const row = (k, v, cls) => dl.append(el('div', null, el('dt', { text: k }), el('dd', { class: cls, text: v })));
+      row('平民藥名', z.civ, 'w');
+      if (room.U) { row('臥底藥名', z.uc, 'w'); row('臥底', seatsText(z.under)); }
+      if (room.B) row('白板', seatsText(z.blank));
+      body.append(el('h2', { text: '答案' }), dl, el('h3', { text: '溫書重點 · ' + CATS[z.pair[0]] }), compare(z, room), el('p', { class: 'hint', text: '筆記只係重點提示，溫書以課堂筆記為準。' }));
+    }
+    const next = $('nextQ');
+    next.hidden = !st.rev;
+    next.textContent = q < 10 ? `下一題（第 ${q + 1} 題）` : '返回題目列表';
+  }
+  function doReveal() {
+    const st = qrec(S.room.code, S.q);
+    st.rev = true; st.seen = true;
+    save(); renderAnswer();
+    try { $('answerBody').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+  }
+
+  /* ---------- 事件 ---------- */
+  $('code').addEventListener('input', e => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 8);
+    e.target.value = d.length > 4 ? d.slice(0, 4) + ' ' + d.slice(4) : d;
+    $('joinErr').hidden = true;
+  });
+  $('joinForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = $('code').value.replace(/\D/g, ''), err = $('joinErr');
+    if (d.length !== 8) { err.textContent = `房號係 8 個數字，而家得 ${d.length} 個。`; err.hidden = false; return; }
+    if (openRoom(d)) $('code').value = '';
+    else { err.textContent = '冇呢個房號，好可能打錯咗其中一個數字，同開房嗰位對多次。'; err.hidden = false; }
+  });
+  $('createForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const picked = document.querySelector('input[name="cat"]:checked');
+    let seed;
+    try { seed = crypto.getRandomValues(new Uint32Array(1))[0] % SEEDS; } catch (err) { seed = Math.floor(Math.random() * SEEDS); }
+    openRoom(encode(F.N, F.U, F.B, picked ? +picked.value : 0, seed));
+  });
+  $('nDown').addEventListener('click', () => stepN(-1));
+  $('nUp').addEventListener('click', () => stepN(1));
+  $('uDown').addEventListener('click', () => stepRole('U', -1));
+  $('uUp').addEventListener('click', () => stepRole('U', 1));
+  $('bDown').addEventListener('click', () => stepRole('B', -1));
+  $('bUp').addEventListener('click', () => stepRole('B', 1));
+  $('resume').addEventListener('click', () => { if (store.last) openRoom(store.last); });
+
+  $('copySeat').addEventListener('click', e => copyCode(e.currentTarget));
+  $('copyRoom').addEventListener('click', e => copyCode(e.currentTarget));
+  $('seatBack').addEventListener('click', () => { if (S.seat) { renderRoom(); show('room'); } else leaveRoom(); });
+  $('changeSeat').addEventListener('click', () => { renderSeat(); show('seat'); });
+  $('leaveRoom').addEventListener('click', leaveRoom);
+  $('nextRoom').addEventListener('click', () => {
+    $('nextText').textContent = `新房號 ${fmt(nextCode(S.room))}，換過 10 條題目，座位同設定不變。全部人都要撳，先會去到同一間房。`;
+    $('nextConfirm').hidden = false;
+  });
+  $('nextCancel').addEventListener('click', () => { $('nextConfirm').hidden = true; });
+  $('nextGo').addEventListener('click', () => { const code = nextCode(S.room); rec(code).seat = S.seat; openRoom(code); });
+
+  $('backList').addEventListener('click', () => { renderRoom(); show('room'); });
+  $('nextQ').addEventListener('click', () => { if (S.q < 10) openQ(S.q + 1); else { renderRoom(); show('room'); } });
+  $('outYes').addEventListener('click', () => {
+    if (!S.pendingOut) return;
+    qrec(S.room.code, S.q).out.push(S.pendingOut);
+    S.pendingOut = null; save(); renderJudge(); renderAnswer();
+  });
+  $('outNo').addEventListener('click', () => { S.pendingOut = null; renderJudge(); });
+  const guess = v => () => { const st = qrec(S.room.code, S.q), last = st.out[st.out.length - 1]; if (last) { st.guess[last] = v; save(); renderJudge(); renderAnswer(); } };
+  $('guessHit').addEventListener('click', guess('hit'));
+  $('guessMiss').addEventListener('click', guess('miss'));
+  $('undoOut').addEventListener('click', () => { const st = qrec(S.room.code, S.q), last = st.out.pop(); if (last) delete st.guess[last]; save(); renderJudge(); renderAnswer(); });
+  $('revealBtn').addEventListener('click', e => { if (e.currentTarget.dataset.over) doReveal(); else $('confirmReveal').hidden = false; });
+  $('revealYes').addEventListener('click', doReveal);
+  $('revealNo').addEventListener('click', () => { $('confirmReveal').hidden = true; });
+
+  // 撳住先見到藥名，一放手就遮返。
+  const hold = $('hold');
+  hold.addEventListener('pointerdown', e => { e.preventDefault(); try { hold.setPointerCapture(e.pointerId); } catch (err) {} reveal(true); });
+  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(t => hold.addEventListener(t, () => { if (S.view === 'play') reveal(false); }));
+  hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); reveal(true); } });
+  hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') reveal(false); });
+  hold.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if (document.hidden && S.view === 'play') reveal(false); });
+  window.addEventListener('resize', () => { if (S.view === 'play') fitDrug(); });
+  window.addEventListener('hashchange', () => {
+    const m = /^#room-(\d{8})$/.exec(location.hash);
+    if (m && !(S.room && S.room.code === m[1])) openRoom(m[1]);
+  });
+
+  /* ---------- 開機 ---------- */
+  function start(data) {
+    load();
+    $('copySeat').textContent = $('copyRoom').textContent = SHARE_LABEL;
+    if (STANDALONE) $('seatHint').textContent = `同學未入房？撳上面「${SHARE_LABEL}」send 俾佢哋，一開就入到呢間房。`;
+    if (data && data.store && data.store.rooms && typeof data.store.rooms === 'object') { store = { rooms: data.store.rooms, last: data.store.last || null }; save(); }
+    renderHome();
+    const m = /^#room-(\d{8})$/.exec(location.hash);
+    const code = (data && data.code) || (m && m[1]);
+    if (code && openRoom(code)) { if (data && data.view === 'play' && data.q >= 1 && data.q <= 10 && S.seat) openQ(data.q); }
+    else show('home');
+  }
+  const hot = window.claude && window.claude.hot;
+  try { if (hot && hot.snapshot) hot.snapshot(() => ({ code: S.room ? S.room.code : null, view: S.view, q: S.q, store })); } catch (e) {}
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
